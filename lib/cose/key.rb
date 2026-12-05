@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "cbor"
+require "cose/key/akp"
 require "cose/key/ec2"
 require "cose/key/okp"
 require "cose/key/rsa"
@@ -25,7 +26,11 @@ module COSE
       when OpenSSL::PKey::RSA
         COSE::Key::RSA.from_pkey(pkey)
       when OpenSSL::PKey::PKey
-        COSE::Key::OKP.from_pkey(pkey)
+        if COSE::Key::AKP.alg_from_pkey(pkey)
+          COSE::Key::AKP.from_pkey(pkey)
+        else
+          COSE::Key::OKP.from_pkey(pkey)
+        end
       else
         raise "Unsupported #{pkey.class} object"
       end
@@ -41,6 +46,8 @@ module COSE
         COSE::Key::EC2.from_map(map)
       when COSE::Key::RSA::KTY_RSA
         COSE::Key::RSA.from_map(map)
+      when COSE::Key::AKP::KTY_AKP
+        COSE::Key::AKP.from_map(map)
       when COSE::Key::Symmetric::KTY_SYMMETRIC
         COSE::Key::Symmetric.from_map(map)
       when nil
