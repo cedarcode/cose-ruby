@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Support for the ML-DSA-44, ML-DSA-65 and ML-DSA-87 signature algorithms (`COSE::Algorithm::MLDSA`) and the AKP key type (`COSE::Key::AKP`, RFC 9964). Verification needs OpenSSL 3.5 or later.
+
 ## [v1.4.0](https://github.com/cedarcode/cose-ruby/compare/v1.3.1...v1.4.0/) - 2026-11-10
 
 ### Fixed
