@@ -42,7 +42,8 @@ module COSE
         end
 
         if private_key
-          d = private_key.to_s(2)
+          # Fixed length octet string, as in RFC5915 section 3
+          d = private_key.to_s(2).rjust((pkey.group.order.num_bits + 7) / 8, ZERO_BYTE)
         end
 
         new(crv: curve.id, x: x, y: y, d: d)

@@ -17,7 +17,7 @@ RSpec.describe COSE::Key do
       public_key_bytes = key.public_key.to_bn.to_s(2)[1..-1]
       expect(map[-2]).to eq(public_key_bytes[0..31])
       expect(map[-3]).to eq(public_key_bytes[32..-1])
-      expect(map[-4]).to eq(key.private_key.to_s(2))
+      expect(map[-4]).to eq(key.private_key.to_s(2).rjust(32, "\0"))
     end
 
     it "can serialize EC P-384 key" do
@@ -31,7 +31,7 @@ RSpec.describe COSE::Key do
       public_key_bytes = key.public_key.to_bn.to_s(2)[1..-1]
       expect(map[-2]).to eq(public_key_bytes[0..47])
       expect(map[-3]).to eq(public_key_bytes[48..-1])
-      expect(map[-4]).to eq(key.private_key.to_s(2))
+      expect(map[-4]).to eq(key.private_key.to_s(2).rjust(48, "\0"))
     end
 
     it "can serialize EC P-521 key" do
@@ -45,7 +45,7 @@ RSpec.describe COSE::Key do
       public_key_bytes = key.public_key.to_bn.to_s(2)[1..-1]
       expect(map[-2]).to eq(public_key_bytes[0..65])
       expect(map[-3]).to eq(public_key_bytes[66..-1])
-      expect(map[-4]).to eq(key.private_key.to_s(2))
+      expect(map[-4]).to eq(key.private_key.to_s(2).rjust(66, "\0"))
     end
 
     it "can serialize RSA key" do
