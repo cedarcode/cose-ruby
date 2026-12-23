@@ -102,5 +102,12 @@ RSpec.describe "COSE::Sign1" do
         end
       end
     end
+
+    it "raises a COSE::Error if the algorithm is not a signature algorithm" do
+      cbor = create_security_message({ 1 => 5 }, {}, "This is the content".b, "signature".b, cbor_tag: 18)
+      key = COSE::Key.from_pkey(OpenSSL::PKey::EC.generate("prime256v1"))
+
+      expect { COSE::Sign1.deserialize(cbor).verify(key) }.to raise_error(COSE::Error, /'HMAC 256\/256' can't be used/)
+    end
   end
 end
