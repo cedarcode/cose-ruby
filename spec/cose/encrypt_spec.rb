@@ -11,8 +11,8 @@ RSpec.describe "COSE::Encrypt" do
         { 3 => 4 },
         "ciphertext".b,
         [
-          create_security_message({ 5 => 6 }, { 6 => 7 }, "ciphertextA".b),
-          create_security_message({ 8 => 9 }, { 10 => 11 }, "ciphertextB".b)
+          [CBOR.encode({ 5 => 6 }), { 6 => 7 }, "ciphertextA".b],
+          [CBOR.encode({ 8 => 9 }), { 10 => 11 }, "ciphertextB".b]
         ]
       )
 
@@ -30,6 +30,36 @@ RSpec.describe "COSE::Encrypt" do
     it "returns the recipients" do
       expect(@encrypt.recipients.size).to eq(2)
       expect(@encrypt.recipients.all? { |s| s.is_a?(COSE::Recipient) }).to be_truthy
+    end
+
+    it "supports nested recipients" do
+      nested_recipient = [CBOR.encode({ 1 => 2 }), { 3 => 4 }, "ciphertextB".b]
+      cbor = create_security_message(
+        {},
+        {},
+        "ciphertext".b,
+        [["".b, { 1 => -29 }, "ciphertextA".b, [nested_recipient]]]
+      )
+
+      recipient = COSE::Encrypt.deserialize(cbor).recipients.first
+
+      expect(recipient.ciphertext).to eq("ciphertextA".b)
+      expect(recipient.recipients.size).to eq(1)
+      expect(recipient.recipients.first.protected_headers).to eq(1 => 2)
+      expect(recipient.recipients.first.ciphertext).to eq("ciphertextB".b)
+    end
+  end
+
+  context ".deserialize with the COSE WG examples" do
+    wg_examples("{aes-{ccm,gcm,wrap},chacha-poly,ecdh-{direct,wrap},hkdf-hmac-sha}-examples/*.json") do |example|
+      next unless example["input"]["enveloped"]
+
+      it "parses #{example['title']}" do
+        encrypt = COSE::Encrypt.deserialize(hex_to_bytes(example["output"]["cbor"]))
+
+        expect(encrypt.recipients.size).to eq(example["input"]["enveloped"]["recipients"].size)
+        expect(encrypt.recipients).to all(be_a(COSE::Recipient))
+      end
     end
   end
 end

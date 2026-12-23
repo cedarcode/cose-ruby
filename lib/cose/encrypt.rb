@@ -8,7 +8,7 @@ module COSE
     attr_reader :ciphertext, :recipients
 
     def self.keyword_arguments_for_initialize(decoded)
-      { ciphertext: decoded[0], recipients: decoded[1].map { |s| COSE::Recipient.deserialize(s) } }
+      { ciphertext: decoded[0], recipients: decoded[1].map { |s| COSE::Recipient.from_array(s) } }
     end
 
     def initialize(ciphertext:, recipients:, **keyword_arguments)

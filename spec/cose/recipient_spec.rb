@@ -10,8 +10,8 @@ RSpec.describe "COSE::Recipient" do
         { 3 => 4 },
         "ciphertext".b,
         [
-          create_security_message({ 5 => 6 }, { 6 => 7 }, "ciphertextA".b),
-          create_security_message({ 8 => 9 }, { 10 => 11 }, "ciphertextB".b)
+          [CBOR.encode({ 5 => 6 }), { 6 => 7 }, "ciphertextA".b],
+          [CBOR.encode({ 8 => 9 }), { 10 => 11 }, "ciphertextB".b]
         ]
       )
 
