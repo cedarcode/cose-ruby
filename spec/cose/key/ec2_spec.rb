@@ -91,6 +91,22 @@ RSpec.describe COSE::Key::EC2 do
     end
   end
 
+  describe ".from_pkey" do
+    { "prime256v1" => 32, "secp384r1" => 48, "secp521r1" => 66, "secp256k1" => 32 }.each do |curve_name, length|
+      it "preserves the leading zeros of a #{curve_name} private key" do
+        # The public key for the private key d = 1 is the generator of the curve
+        generator = OpenSSL::PKey::EC::Group.new(curve_name).generator
+        public_key = COSE::Key::EC2.from_pkey(generator)
+        pkey = COSE::Key::EC2.new(crv: public_key.crv, x: public_key.x, y: public_key.y, d: "\x01".b).to_pkey
+
+        key = COSE::Key::EC2.from_pkey(pkey)
+
+        expect(key.d).to eq(("\0" * (length - 1) + "\x01").b)
+        expect(key.to_pkey.private_key).to eq(pkey.private_key)
+      end
+    end
+  end
+
   context "#to_pkey" do
     it "works for an EC key in the P-256 curve" do
       original_pkey = OpenSSL::PKey::EC.generate("prime256v1")
