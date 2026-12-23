@@ -64,5 +64,12 @@ RSpec.describe "COSE::Mac0" do
         end
       end
     end
+
+    it "raises a COSE::Error if the algorithm is not a MAC algorithm" do
+      cbor = create_security_message({ 1 => -7 }, {}, "This is the content".b, "tag".b, cbor_tag: 17)
+      key = COSE::Key::Symmetric.new(k: "k".b * 32)
+
+      expect { COSE::Mac0.deserialize(cbor).verify(key) }.to raise_error(COSE::Error, /'ES256' can't be used/)
+    end
   end
 end
