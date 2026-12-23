@@ -10,7 +10,7 @@ module COSE
       keyword_arguments = { ciphertext: decoded[0] }
 
       if decoded[1]
-        keyword_arguments[:recipients] = decoded[1].map { |s| COSE::Recipient.deserialize(s) }
+        keyword_arguments[:recipients] = decoded[1].map { |s| COSE::Recipient.from_array(s) }
       end
 
       keyword_arguments
