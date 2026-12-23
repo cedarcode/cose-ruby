@@ -10,6 +10,10 @@ module COSE
       { ciphertext: decoded[0] }
     end
 
+    def self.tag
+      16
+    end
+
     def initialize(ciphertext:, **keyword_arguments)
       super(**keyword_arguments)
 

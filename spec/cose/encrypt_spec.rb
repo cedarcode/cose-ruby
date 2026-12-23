@@ -13,7 +13,8 @@ RSpec.describe "COSE::Encrypt" do
         [
           [CBOR.encode({ 5 => 6 }), { 6 => 7 }, "ciphertextA".b],
           [CBOR.encode({ 8 => 9 }), { 10 => 11 }, "ciphertextB".b]
-        ]
+        ],
+        cbor_tag: 96
       )
 
       @encrypt = COSE::Encrypt.deserialize(cbor)
@@ -38,7 +39,8 @@ RSpec.describe "COSE::Encrypt" do
         {},
         {},
         "ciphertext".b,
-        [["".b, { 1 => -29 }, "ciphertextA".b, [nested_recipient]]]
+        [["".b, { 1 => -29 }, "ciphertextA".b, [nested_recipient]]],
+        cbor_tag: 96
       )
 
       recipient = COSE::Encrypt.deserialize(cbor).recipients.first
@@ -47,6 +49,12 @@ RSpec.describe "COSE::Encrypt" do
       expect(recipient.recipients.size).to eq(1)
       expect(recipient.recipients.first.protected_headers).to eq(1 => 2)
       expect(recipient.recipients.first.ciphertext).to eq("ciphertextB".b)
+    end
+
+    it "raises if the CBOR tag is not the COSE_Encrypt one" do
+      cbor = create_security_message({}, {}, "ciphertext".b, [], cbor_tag: 16)
+
+      expect { COSE::Encrypt.deserialize(cbor) }.to raise_error(COSE::Error, "Invalid CBOR tag")
     end
   end
 

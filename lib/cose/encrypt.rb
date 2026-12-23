@@ -11,6 +11,10 @@ module COSE
       { ciphertext: decoded[0], recipients: decoded[1].map { |s| COSE::Recipient.from_array(s) } }
     end
 
+    def self.tag
+      96
+    end
+
     def initialize(ciphertext:, recipients:, **keyword_arguments)
       super(**keyword_arguments)
 
