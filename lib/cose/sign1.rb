@@ -36,7 +36,7 @@ module COSE
     private
 
     def verification_data(external_aad = nil)
-      CBOR.encode([CONTEXT, serialized_map(protected_headers), external_aad || ZERO_LENGTH_BIN_STRING, payload])
+      CBOR.encode([CONTEXT, serialized_protected_headers, external_aad || ZERO_LENGTH_BIN_STRING, payload])
     end
   end
 end

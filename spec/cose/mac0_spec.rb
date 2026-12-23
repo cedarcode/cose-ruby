@@ -48,6 +48,18 @@ RSpec.describe "COSE::Mac0" do
       end
     end
 
+    it "verifies protected headers encoded in a different way than ours" do
+      key = COSE::Key::Symmetric.new(k: "k".b * 32)
+      protected_headers = "\xA1\x01\x18\x05".b # { 1 => 5 } with 5 encoded in two bytes
+      payload = "This is the content".b
+      mac_structure = CBOR.encode(["MAC0", protected_headers, "".b, payload])
+      tag = OpenSSL::HMAC.digest("SHA256", key.k, mac_structure)
+
+      mac0 = COSE::Mac0.deserialize(CBOR.encode([protected_headers, {}, payload, tag]))
+
+      expect(mac0.verify(key)).to be_truthy
+    end
+
     wg_examples("hmac-examples/HMac-enc-*.json") do |example|
       it "passes #{example['title']}" do
         mac0_data = example["input"]["mac0"]

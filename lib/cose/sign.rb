@@ -42,8 +42,8 @@ module COSE
       CBOR.encode(
         [
           CONTEXT,
-          serialized_map(protected_headers),
-          serialized_map(signature.protected_headers),
+          serialized_protected_headers,
+          signature.serialized_protected_headers,
           external_aad || ZERO_LENGTH_BIN_STRING,
           payload
         ]
