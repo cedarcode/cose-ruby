@@ -65,6 +65,18 @@ RSpec.describe "COSE::Sign" do
       end
     end
 
+    it "verifies protected headers encoded in a different way than ours" do
+      pkey = OpenSSL::PKey::EC.generate("prime256v1")
+      body_headers = "\xA1\x03\x18\x00".b # { 3 => 0 } with 0 encoded in two bytes
+      signer_headers = "\xBF\x01\x26\xFF".b # { 1 => -7 } as an indefinite-length map
+      payload = "This is the content".b
+      signature = pkey.sign("SHA256", CBOR.encode(["Signature", body_headers, signer_headers, "".b, payload]))
+
+      sign = COSE::Sign.deserialize(CBOR.encode([body_headers, {}, payload, [[signer_headers, {}, signature]]]))
+
+      expect(sign.verify(COSE::Key.from_pkey(pkey))).to be_truthy
+    end
+
     # TODO: Test against ecdsa-examples/ecdsa-04.json when we support implicit curve
     wg_examples("ecdsa-examples/ecdsa-0{1,2,3}.json") do |example|
       it "passes #{example['title']}" do

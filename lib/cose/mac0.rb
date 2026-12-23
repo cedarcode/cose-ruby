@@ -32,7 +32,7 @@ module COSE
     private
 
     def data(external_aad = nil)
-      CBOR.encode([context, serialized_map(protected_headers), external_aad || zero_length_bin_string, payload])
+      CBOR.encode([context, serialized_protected_headers, external_aad || zero_length_bin_string, payload])
     end
 
     def context

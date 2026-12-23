@@ -28,6 +28,7 @@ module COSE
     def self.from_array(array)
       new(
         protected_headers: deserialize_headers(array[0]),
+        serialized_protected_headers: array[0],
         unprotected_headers: array[1],
         **keyword_arguments_for_initialize(array[2..-1])
       )
@@ -41,8 +42,9 @@ module COSE
       end
     end
 
-    def initialize(protected_headers:, unprotected_headers:)
+    def initialize(protected_headers:, unprotected_headers:, serialized_protected_headers: nil)
       @protected_headers = protected_headers
+      @serialized_protected_headers = serialized_protected_headers
       @unprotected_headers = unprotected_headers
     end
 
@@ -54,15 +56,19 @@ module COSE
       @headers ||= Headers.new(protected_headers, unprotected_headers)
     end
 
-    private
+    protected
 
-    def serialized_map(map)
-      if map && !map.empty?
-        map.to_cbor
+    # The sender may have used a different, equally valid, CBOR encoding than ours, so whenever possible
+    # use the bytes that were received
+    def serialized_protected_headers
+      if protected_headers && !protected_headers.empty?
+        @serialized_protected_headers || protected_headers.to_cbor
       else
         zero_length_bin_string
       end
     end
+
+    private
 
     def zero_length_bin_string
       ZERO_LENGTH_BIN_STRING
